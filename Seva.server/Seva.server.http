@@ -1,0 +1,6 @@
+@Seva.server_HostAddress = http://localhost:5299
+
+GET {{Seva.server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
