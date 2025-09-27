@@ -16,8 +16,12 @@ namespace Seva.server.Models
 
         [ForeignKey("Provider_details")]
         public int providerId { get; set; }
+        public Provider_details Provider { get; set; } = null!;
+
 
         public float rating { get; set; }
         public required string reviewText { get; set; }
+
+       
     }
 }

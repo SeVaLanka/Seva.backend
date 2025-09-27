@@ -1,16 +1,17 @@
 using Microsoft.EntityFrameworkCore;
-using Seva.Server.Data;  // ?? Make sure this matches your namespace
+using Seva.server.Interfaces;
+using Seva.server.Services;
+using Seva.Server.Data;
+
 
 var builder = WebApplication.CreateBuilder(args);
-
-// ?? Add connection string in appsettings.json like this:
-// "ConnectionStrings": {
-//   "DefaultConnection": "Server=.;Database=SevaDb;Trusted_Connection=True;TrustServerCertificate=True;"
-// }
 
 // Register DbContext
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Register your custom services
+builder.Services.AddScoped<IProviderService, ProviderService>();
 
 // Add controllers and other services
 builder.Services.AddControllers();
@@ -27,9 +28,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();
