@@ -124,49 +124,15 @@ namespace Seva.server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ProviderDetails",
-                columns: table => new
-                {
-                    provider_id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    bio = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    experience = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    price_per_hour = table.Column<float>(type: "real", nullable: false),
-                    service_value = table.Column<float>(type: "real", nullable: false),
-                    StartTime = table.Column<TimeOnly>(type: "time", nullable: false),
-                    EndTime = table.Column<TimeOnly>(type: "time", nullable: false),
-                    latitude = table.Column<double>(type: "float", nullable: false),
-                    longitude = table.Column<double>(type: "float", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ProviderDetails", x => x.provider_id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Reviews",
-                columns: table => new
-                {
-                    reviewId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    bookingId = table.Column<int>(type: "int", nullable: false),
-                    userId = table.Column<int>(type: "int", nullable: false),
-                    providerId = table.Column<int>(type: "int", nullable: false),
-                    rating = table.Column<float>(type: "real", nullable: false),
-                    reviewText = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Reviews", x => x.reviewId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "ServiceCategories",
                 columns: table => new
                 {
                     categoryId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    categoryName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    categoryName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    categoryDescription = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -191,35 +157,46 @@ namespace Seva.server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "UserRoles",
-                columns: table => new
-                {
-                    UserRoleId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserRoleName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserRoles", x => x.UserRoleId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
-                    UserId = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    userName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    userEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    userpassword = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    userPhone = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    userrole = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    userProfilePicture = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    userAddress = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Username = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Role = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Users", x => x.UserId);
+                    table.PrimaryKey("PK_Users", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ProviderDetails",
+                columns: table => new
+                {
+                    provider_id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    bio = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    experience = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    price_per_hour = table.Column<float>(type: "real", nullable: false),
+                    service_value = table.Column<float>(type: "real", nullable: false),
+                    StartTime = table.Column<TimeOnly>(type: "time", nullable: false),
+                    EndTime = table.Column<TimeOnly>(type: "time", nullable: false),
+                    Latitude = table.Column<double>(type: "float", nullable: false),
+                    Longitude = table.Column<double>(type: "float", nullable: false),
+                    categoryId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProviderDetails", x => x.provider_id);
+                    table.ForeignKey(
+                        name: "FK_ProviderDetails_ServiceCategories_categoryId",
+                        column: x => x.categoryId,
+                        principalTable: "ServiceCategories",
+                        principalColumn: "categoryId",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -249,6 +226,29 @@ namespace Seva.server.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Reviews",
+                columns: table => new
+                {
+                    reviewId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    bookingId = table.Column<int>(type: "int", nullable: false),
+                    userId = table.Column<int>(type: "int", nullable: false),
+                    providerId = table.Column<int>(type: "int", nullable: false),
+                    rating = table.Column<float>(type: "real", nullable: false),
+                    reviewText = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Reviews", x => x.reviewId);
+                    table.ForeignKey(
+                        name: "FK_Reviews_ProviderDetails_providerId",
+                        column: x => x.providerId,
+                        principalTable: "ProviderDetails",
+                        principalColumn: "provider_id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_BookingRequests_BookingId",
                 table: "BookingRequests",
@@ -258,6 +258,16 @@ namespace Seva.server.Migrations
                 name: "IX_BookingRequests_ProviderId",
                 table: "BookingRequests",
                 column: "ProviderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProviderDetails_categoryId",
+                table: "ProviderDetails",
+                column: "categoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Reviews_providerId",
+                table: "Reviews",
+                column: "providerId");
         }
 
         /// <inheritdoc />
@@ -288,13 +298,7 @@ namespace Seva.server.Migrations
                 name: "Reviews");
 
             migrationBuilder.DropTable(
-                name: "ServiceCategories");
-
-            migrationBuilder.DropTable(
                 name: "Services");
-
-            migrationBuilder.DropTable(
-                name: "UserRoles");
 
             migrationBuilder.DropTable(
                 name: "Users");
@@ -304,6 +308,9 @@ namespace Seva.server.Migrations
 
             migrationBuilder.DropTable(
                 name: "ProviderDetails");
+
+            migrationBuilder.DropTable(
+                name: "ServiceCategories");
         }
     }
 }

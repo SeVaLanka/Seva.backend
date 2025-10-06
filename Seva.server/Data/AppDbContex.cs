@@ -22,6 +22,5 @@ namespace Seva.Server.Data
         public DbSet<Service_category> ServiceCategories { get; set; }
         public DbSet<Services> Services { get; set; }
         public DbSet<User> Users { get; set; }
-        public DbSet<UserRoles> UserRoles { get; set; }
     }
 }
